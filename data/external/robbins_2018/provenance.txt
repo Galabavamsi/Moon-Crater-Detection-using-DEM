@@ -1,0 +1,9 @@
+Source     : https://astropedia.astrogeology.usgs.gov/download/Moon/Research/Craters/lunar_crater_database_robbins_2018
+Downloaded : 2026-04-22T01:03:41Z
+SHA256     : 39a419e0ca627b792be1a9f761c3fa1372094cdc5bc0db88afd365c07af8ad62
+Notes      : Robbins (2019) JGR Planets, doi:10.1029/2018JE005592.
+             1.3M lunar craters, complete down to ~1-2 km diameter.
+             CSV columns of interest:
+               LON_CIRC_IMG  -> center longitude (deg, positive east, 0..360)
+               LAT_CIRC_IMG  -> center latitude  (deg)
+               DIAM_CIRC_IMG -> diameter         (km)

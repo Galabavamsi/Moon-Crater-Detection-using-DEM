@@ -1,0 +1,18 @@
+extends: /home/user/DIP/configs/default.yaml
+morphology:
+  min_area: 8
+  spur_iters: 5
+preprocess:
+  aspect_input_smoothing_window: 3
+roi:
+  bbox_deg:
+  - 11.26
+  - 28.04
+  - 19.32
+  - 34.63
+  name: mare_serenitatis
+thresholds:
+  paper_tau_pt: 0.76
+  paper_tau_soa: 3.02
+  tau_pt: 2.0
+  tau_soa: 24.0
