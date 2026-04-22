@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Data — never commit heavy binaries
+data/raw/**
+data/interim/**
+data/processed/**
+data/external/**/*.csv
+data/external/**/*.IMG
+data/external/**/*.img
+data/external/**/*.JP2
+data/external/**/*.jp2
+!data/**/.gitkeep
+!data/**/README.md
+
+# Results
+# PNGs under results/figures/ are gitignored (large generated artifacts).
+# Key hero figures are copied to docs/figures/ and ARE tracked — those are
+# the ones embedded in README.md.  To regenerate all figures on disk:
+#   bash scripts/render_results_figures.sh
+results/figures/*
+!results/figures/README.md
+results/metrics/*
+results/catalogs/*
+!results/**/.gitkeep
+
+# Notebooks (keep outputs stripped)
+notebooks/.ipynb_checkpoints/

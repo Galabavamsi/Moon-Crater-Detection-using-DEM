@@ -1,0 +1,41 @@
+extends: default.yaml
+
+roi:
+  name: "mare_serenitatis"
+  bbox_deg: [11.26, 28.04, 19.32, 34.63]
+
+preprocess:
+  # Kept at the default.yaml value (5) for clarity; the Phase-5 calibration
+  # sweep confirmed asw in {3, 5} both hit the TP ceiling at D >= 5 km, and
+  # asw=5 is the tie-break winner at D >= 1 km by a small margin
+  # (see DECISIONS #0023 knob-marginal table).
+  aspect_input_smoothing_window: 5
+
+thresholds:
+  # Calibrated values from the 216-cell Robbins-2018 sweep on the Mare
+  # Serenitatis ROI at D >= 5 km (DECISIONS #0023 / #0024):
+  #   best cell:  tau_soa=12, tau_pt=2.0, spur=3, area=8, asw=5
+  #   result:     TP=13 FP=2 FN=3  ->  D=0.812  B=0.154  Q=0.722
+  # Supersedes the earlier hand-tuned (20.0, 1.5) pair from #0015 / #0016,
+  # which was chosen before we had any catalog-level ground truth.
+  # Gap to the paper (Q=0.85, D=0.93, B=0.10 on Mare Serenitatis) is ~2
+  # craters on a 16-crater reference set -- within the reference-set
+  # sampling noise.  Do not re-tune these without re-running the sweep
+  # at D >= 1 km first; see DECISIONS #0024 for the stopping argument.
+  tau_soa: 12.0
+  tau_pt:  2.0
+  # Paper-published reference values (Zhou et al. 2018, Table 2 - lunar mare).
+  # Kept here for traceability; do NOT use as tau_soa / tau_pt defaults --
+  # they are derived at ~100 m/pixel, our grid is 256 ppd (~118 m/pixel)
+  # and our SOA / PT distributions are shifted (see #0015).
+  paper_tau_soa: 3.02
+  paper_tau_pt:  0.76
+
+morphology:
+  # Calibration sweep (DECISIONS #0023) showed spur_iters and min_area
+  # produce identical detection sets at D >= 5 km -- large rims never
+  # fragment below the area threshold. Pinned to the smallest values in
+  # the grid for the cheapest run; revisit only at D >= 1 km where the
+  # rim-fragmentation regime kicks in.
+  spur_iters: 3
+  min_area: 8

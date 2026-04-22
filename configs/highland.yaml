@@ -1,0 +1,9 @@
+extends: default.yaml
+
+roi:
+  name: "dalembert"
+  bbox_deg: [161.79, 178.35, 28.58, 39.58]
+
+thresholds:
+  tau_soa: 6.15       # paper value for lunar highland
+  tau_pt:  0.91

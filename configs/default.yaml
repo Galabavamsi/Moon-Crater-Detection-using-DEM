@@ -1,0 +1,67 @@
+# Default runtime configuration.
+# Override per-region via highland.yaml / mare.yaml.
+# All values are placeholders tracked in DECISIONS.md — the calibration phase
+# will overwrite them with the best values from the sweep.
+
+io:
+  dem_path: data/raw/dem/           # directory containing .IMG + .LBL
+  ppd: 256                          # pixels per degree (64 / 128 / 256 / 512)
+  use_precomputed_aspect: false     # true = read MIT slope-azimuth product
+
+roi:
+  name: "dalembert"                 # referenced by downloader + visualizer
+  bbox_deg: [161.79, 178.35, 28.58, 39.58]   # [lon_min, lon_max, lat_min, lat_max]
+
+preprocess:
+  aspect_stencil: horn_3x3
+  smoothing_window: 3                       # 3x3 mean filter for the PT high-pass
+  aspect_input_smoothing_window: 5          # n x n mean filter applied to DEM *before*
+                                            # the aspect / SOA stage. 1 = disable
+                                            # (literal paper §2.1).  See
+                                            # DECISIONS.md #0015 / sweep results in
+                                            # results/diagnostics/ for the trade-off
+                                            # between noise suppression and small-
+                                            # crater erosion at higher windows.
+  positive_terrain_sign: dem_minus_smooth   # never flip
+
+thresholds:
+  tau_soa: 6.15                     # SOA >= this is a rim candidate
+  tau_pt:  0.91                     # DEM - smoothed >= this is positive terrain
+
+morphology:
+  closing_se: plus_3x3
+  thin_iters: null                  # null = until convergence
+  bridge: true
+  spur_iters: 5                     # was 20: 20 destroys broken rims; 5 leaves
+                                    # most arcs intact while still trimming
+                                    # single-pixel dangles
+  min_area: 8                       # bwareaopen P. Was 20 (too aggressive on
+                                    # speckled rims that thin into fragments
+                                    # smaller than a 16-px circumference arc).
+                                    # Phase-4 will sweep this against LU60645.
+
+extraction:
+  min_diameter_km: 0.3
+  max_diameter_km: 50.0
+  circle_fit: taubin                # taubin | kasa | ransac
+  fit_residual_max: 0.25            # max RMS residual / radius (relative)
+  min_arc_pixels: 8                 # smaller skeletons are dropped
+  min_completeness: 0.30            # at least 30% of the circle's azimuth
+                                    # must be covered by skeleton points
+  ransac_inlier_distance: 1.5       # px tolerance for RANSAC inliers
+  ransac_iterations: 200
+
+evaluate:
+  catalog: data/external/lu60645/LU60645.csv
+  center_tolerance: 0.5             # fraction of min(d_det, d_cat)
+  diameter_ratio_range: [0.5, 2.0]
+  rim_buffer_m: 400
+
+compute:
+  device: cpu                       # cpu | cuda
+  num_workers: 4
+  tile_size_px: 4096                # used only when RAM-bound
+
+logging:
+  level: INFO
+  stage_timing: true
