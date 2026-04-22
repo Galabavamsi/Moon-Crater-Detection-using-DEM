@@ -28,6 +28,9 @@ data/external/**/*.JP2
 data/external/**/*.jp2
 !data/**/.gitkeep
 !data/**/README.md
+# Small tracked hillshade preview (see data/raw/dem/README.md); raw .IMG stays ignored
+!data/raw/dem/
+!data/raw/dem/moon_dem_preview.png
 
 # Results
 # PNGs under results/figures/ are gitignored (large generated artifacts).

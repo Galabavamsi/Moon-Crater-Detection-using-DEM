@@ -14,6 +14,59 @@ computes two complementary terrain signals (slope-of-aspect and positive
 terrain), fuses them, skeletonizes the result, and fits circles to the
 1-pixel-wide rim arcs.
 
+### Pipeline (Mermaid)
+
+```mermaid
+flowchart TD
+  DEM["DEM GeoTIFF or PDS IMG"] --> ASP["Horn aspect plus SOA"]
+  DEM --> PT["Positive terrain DEM minus smooth"]
+  ASP --> TH["Threshold SOA and PT masks"]
+  PT --> TH
+  TH --> SP["Fused SP candidate mask"]
+  SP --> MOR["Morphology close thin bridge spur open"]
+  MOR --> SK["Connected components plus Taubin circles"]
+  SK --> CAT["craters.csv and GeoJSON"]
+  CAT --> EV["Match to Robbins 2018"]
+  EV --> MET["D B Q metrics and Fig. 12 overlays"]
+```
+
+### Where data lives (Mermaid)
+
+```mermaid
+flowchart LR
+  subgraph RAW["data/raw/dem"]
+    PDS["PDS .IMG plus .LBL user supplied"]
+    PRE["moon_dem_preview.png committed hillshade"]
+  end
+  subgraph INT["data/interim gitignored"]
+    ROI["dem_roi.tif and mask GeoTIFFs"]
+  end
+  subgraph PROC["data/processed gitignored"]
+    DET["craters.csv"]
+  end
+  subgraph RES["results/figures gitignored"]
+    PNG["QA PNGs and fig12 overlays"]
+  end
+  PDS --> ROI
+  ROI --> DET
+  DET --> PNG
+  PRE -.->|"same terrain style"| ROI
+```
+
+The dotted link is conceptual: the small PNG is a **viewable stand-in** for the
+hillshade you get after cropping; it is not read by the pipeline.
+
+### Evaluation flow (Mermaid)
+
+```mermaid
+flowchart LR
+  A["Detected circles"] --> C["Greedy or Hungarian match"]
+  B["Reference catalog"] --> C
+  C --> D["TP FP FN counts"]
+  D --> E["D B Q P R F1"]
+  E --> F["results/metrics and Fig. 12 PNGs"]
+```
+
 ---
 
 ## Results
@@ -47,6 +100,8 @@ indistinguishable at this sample size).
 
 ## How it works
 
+ASCII overview (same stages as the Mermaid chart above):
+
 ```
 DEM (.IMG)
   └─► Aspect (Horn 3×3)
@@ -61,6 +116,18 @@ SOA mask (SOA ≥ τ_soa)  +  PT mask (PT ≥ τ_pt)
                           └─► Quality filter → crater catalog (.csv / .geojson)
                                 └─► Evaluate vs reference catalog → D, B, Q
 ```
+
+### Raw DEM folder — viewable moon preview (`data/raw/dem/`)
+
+Large **PDS** tiles stay local-only (gitignored). A **compressed PNG** is
+committed so the repository always ships a quick lunar relief preview next to
+the raw-data instructions:
+
+![Hillshade preview of Mare Serenitatis–style DEM crop data/raw/dem/moon_dem_preview.png](data/raw/dem/moon_dem_preview.png)
+
+See [`data/raw/dem/README.md`](data/raw/dem/README.md) for what to drop in
+this folder (`.IMG` / `.LBL`) and how to regenerate previews from
+`data/interim/dem_roi.tif`.
 
 ### Step-by-step visuals
 
@@ -198,6 +265,25 @@ and `results/figures/fig12_overlay*.png`.
 ```bash
 bash scripts/render_results_figures.sh
 ```
+
+### `results/figures/` — generated PNG gallery
+
+After the script (and `evaluate.py` for Fig. 12), PNGs land under
+[`results/figures/`](results/figures/README.md). That directory is **gitignored**
+so clones stay small; the table below maps each output to the **tracked**
+thumbnail in `docs/figures/` used in this README (same visuals when the
+pipeline has been run on the default Mare ROI).
+
+| `results/figures/` output | What it shows | Tracked twin in README |
+| ------------------------- | --------------- | ------------------------ |
+| `dem_roi_hillshade.png` | ROI shaded relief | [`hillshade.png`](docs/figures/hillshade.png) |
+| `preprocess_overlays.png` | Full-ROI hillshade + SOA / PT / SP | [`preprocess_full.png`](docs/figures/preprocess_full.png) |
+| `preprocess_overlays_zoom_bessel.png` | Bessel zoom panels | [`preprocess_zoom_bessel.png`](docs/figures/preprocess_zoom_bessel.png) |
+| `morph_stages.png` / `morph_stages_bessel_v2.png` | Morphology chain | [`morph_stages.png`](docs/figures/morph_stages.png) |
+| `craters_overlay_bessel.png` | Fits on Bessel zoom | [`craters_bessel.png`](docs/figures/craters_bessel.png) |
+| `craters_overlay_d5km.png` | Detections *D* ≥ 5 km | [`craters_d5km.png`](docs/figures/craters_d5km.png) |
+| `fig12_overlay_d5km.png` | Paper Fig. 12 full | [`fig12_full.png`](docs/figures/fig12_full.png) |
+| `fig12_overlay_zoom_d5km.png` | Fig. 12 zoom | [`fig12_zoom.png`](docs/figures/fig12_zoom.png) |
 
 ---
 
@@ -376,8 +462,9 @@ Moon-Crater-Detection-using-DEM/
 ├── tests/                    # 77 unit tests
 ├── notebooks/
 │   └── 01_quickstart_synthetic.ipynb
-├── data/                     # gitignored (populated by scripts above)
-└── results/                  # gitignored (populated by scripts above)
+├── data/
+│   └── raw/dem/              # PDS tiles gitignored; README + moon_dem_preview.png tracked
+└── results/                  # metrics gitignored; figures gitignored except README index
 ```
 
 ---

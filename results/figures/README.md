@@ -2,8 +2,10 @@
 
 Large rasters under `data/interim/` are gitignored; these PNGs are **generated
 artifacts** (also gitignored) except for this index file. The root
-[`README.md`](../README.md) embeds many of these paths so GitHub / IDEs show
-the pipeline visually after you run the render script.
+[`README.md`](../README.md) uses **tracked** copies under `docs/figures/` and
+[`data/raw/dem/moon_dem_preview.png`](../../data/raw/dem/moon_dem_preview.png) so
+clones render images without running the pipeline; this folder holds the
+full-resolution outputs once you run the script below.
 
 Regenerate everything in one shot (requires completed preprocess + extract +
 Robbins catalog):
